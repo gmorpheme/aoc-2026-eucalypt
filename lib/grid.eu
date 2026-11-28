@@ -1,0 +1,161 @@
+"AoC Grid helpers for character-map puzzles:
+
+- positions are `[row, col]` lists, zero-based from the top-left;
+- offsets are `[drow, dcol]`.
+- grid is a block built by `of(lines)` (or `new`) with vec-backed data
+- members: `height`, `width`, `cells` `at(p)`, `neighbours4(p)` etc.
+- import as a namespace, e.g. `grid=grid.eu`."
+
+` { doc: "`new(lines)` - build a grid from a list of equal-length strings."
+    result-def: "Grid"
+    type: "[string] -> block" }
+new(lines): make(lines count, lines head-or("") str.len, lines mapcat(str.letters) vec.of)
+
+` "`of(lines)` - alias of `new`."
+of: new
+
+` :internal
+make(h, w, cs): {
+
+  height: h
+
+  width: w
+
+  ` "Flat row-major vec of characters."
+  cells: cs
+
+  ` "Rows as strings, for display."
+  rows: (w = 0) then([], cs vec.to-list partition(w) map(str.join-on("")))
+
+  ` "`g.contains?(p)` - true if position `p` lies inside the grid."
+  contains?[r, c]: r >= 0 ∧ r < h ∧ c >= 0 ∧ c < w
+
+  ` :internal
+  raw-at[r, c]: cs vec.nth(r * w + c)
+
+  ` "`g.at(p)` - the character at position `p`; an error outside the grid."
+  at(p): contains?(p) then(raw-at(p), panic("grid.at: position outside the grid"))
+
+  ` "`g.at-or(p, d)` - the character at position `p`, or `d` outside the grid."
+  at-or(p, d): contains?(p) then(raw-at(p), d)
+
+  ` { doc: "Every position in row-major order." export: :suppress }
+  positions: cross(pair, range(0, h), range(0, w))
+
+  ` :internal
+  holds?(c, p): raw-at(p) = c
+
+  ` "`g.find-all(c)` - every position holding character `c`, in row-major order."
+  find-all(c): positions filter(holds?(c))
+
+  ` "`g.find(c)` - the first position holding character `c`, in row-major order; an error if none."
+  find(c): find-all(c) head
+
+  ` { doc: "The grid as a dict from position to character" export: :suppress }
+  to-dict: zip(positions, cs vec.to-list) dict.of
+
+  ` "`g.set-cells(ps, c)` - the grid with positions `ps` set to  `c`. "
+  set-cells(ps, c): {
+    changed: ps map(flip(pair, c)) dict.of
+    cell(p, old): changed dict.get-or(p, old)
+  }.(make(h, w, zip-with(cell, positions, cs vec.to-list) vec.of))
+
+  ` "`g.neighbours4(p)` - the orthogonal neighbours of `p` inside the grid."
+  neighbours4(p): n4(p) filter(contains?)
+
+  ` "`g.neighbours8(p)` - the eight neighbours of `p` inside the grid."
+  neighbours8(p): n8(p) filter(contains?)
+}
+
+## Directions and movement
+
+` "The four orthogonal unit offsets, clockwise from north."
+dirs4: [[-1, 0], [0, 1], [1, 0], [0, -1]]
+
+` "The eight unit offsets, clockwise from north."
+dirs8: [[-1, 0], [-1, 1], [0, 1], [1, 1], [1, 0], [1, -1], [0, -1], [-1, -1]]
+
+` "Offsets for the arrow characters `^`, `>`, `v` and `<`, keyed by
+character."
+arrows: [["^", [-1, 0]], [">", [0, 1]], ["v", [1, 0]], ["<", [0, -1]]] dict.of
+
+` "`move(d, p)` - position `p` moved by offset `d`."
+move([dr, dc], [r, c]): [r + dr, c + dc]
+
+` "`scale(k, d)` - offset `d` multiplied by `k`."
+scale(k, [dr, dc]): [k * dr, k * dc]
+
+` "`turn-right(d)` - offset `d` turned 90 degrees clockwise."
+turn-right([dr, dc]): [dc, 0 - dr]
+
+` "`turn-left(d)` - offset `d` turned 90 degrees anticlockwise."
+turn-left([dr, dc]): [0 - dc, dr]
+
+` "`n4(p)` - the four orthogonal neighbours of `p`, unbounded."
+n4(p): dirs4 map(flip(move, p))
+
+` "`n8(p)` - the eight neighbours of `p`, unbounded."
+n8(p): dirs8 map(flip(move, p))
+
+` "`manhattan(a, b)` - Manhattan distance between positions `a` and `b`."
+manhattan([r1, c1], [r2, c2]): abs(r1 - r2) + abs(c1 - c2)
+
+tests: {
+
+  ` :internal
+  sample: of(["#.S", "..E"])
+
+  ` { target: :test-grid-shape }
+  test-grid-shape: {
+    checks: [
+      sample.height //= 2,
+      sample.width //= 3,
+      sample.rows //= ["#.S", "..E"],
+      sample.at([1, 2]) //= "E",
+      sample.at-or([5, 5], "?") //= "?",
+      sample.at-or([0, -1], "?") //= "?",
+      sample.contains?([1, 2]) //= true,
+      not(sample.contains?([2, 0])),
+      not(sample.contains?([0, 3])),
+      sample.positions count //= 6,
+      of([]).height //= 0,
+      of([]).rows //= [],
+      sample render-as(:json) str.contains?("rows") //= true
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-grid-find }
+  test-grid-find: {
+    checks: [
+      sample.find("S") //= [0, 2],
+      sample.find-all(".") //= [[0, 1], [1, 0], [1, 1]],
+      sample.find-all("x") //= [],
+      sample.to-dict dict.get([1, 0]) //= ".",
+      sample.set-cells([[0, 0], [1, 1]], "O").rows //= ["O.S", ".OE"]
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-grid-moves }
+  test-grid-moves: {
+    checks: [
+      move([0, 1], [2, 2]) //= [2, 3],
+      scale(3, [-1, 0]) //= [-3, 0],
+      scale(-2, [1, 2]) //= [-2, -4],
+      turn-right([-1, 0]) //= [0, 1],
+      turn-left([-1, 0]) //= [0, -1],
+      dirs4 map(turn-left) //= (dirs4 rotate(3)),
+      dirs4 map(turn-right) //= (dirs4 rotate(1)),
+      n4([0, 0]) //= [[-1, 0], [0, 1], [1, 0], [0, -1]],
+      n8([5, 5]) //= [[4, 5], [4, 6], [5, 6], [6, 6], [6, 5], [6, 4], [5, 4], [4, 4]],
+      sample.neighbours4([0, 0]) //= [[0, 1], [1, 0]],
+      sample.neighbours8([0, 0]) //= [[0, 1], [1, 1], [1, 0]],
+      ["^", ">", "v", "<"] map(flip(dict.get, arrows)) //= dirs4,
+      manhattan([0, 0], [3, -4]) //= 7,
+      manhattan([2, 1], [0, 5]) //= 6
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+}

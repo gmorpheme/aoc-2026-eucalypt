@@ -1,0 +1,90 @@
+"AoC Parse helpers:
+
+- integers in a line (`ints`, `uints`)
+- radix conversion (`digit`, `radix`, `to-radix`)
+- lines and blank-line sections (`lines`, `sections`)
+- import as a namespace, e.g. `parse=parse.eu`."
+
+` :internal
+digit-chars: "0123456789abcdefghijklmnopqrstuvwxyz" str.letters
+
+` :internal
+digit-values: zip(digit-chars, range(0, 36)) dict.of
+
+` "`ints(s)` - every signed integer in string `s`, in order. A `-`
+directly before a digit is a sign, so `1-3` gives `[1, -3]`; use `uints`
+when hyphens are separators."
+ints(s): s str.matches-of("-?[0-9]+") map(num)
+
+` "`uints(s)` - every unsigned integer in string `s`, in order. Hyphens
+are ignored, so `1-3` gives `[1, 3]`."
+uints(s): s str.matches-of("[0-9]+") map(num)
+
+` "`digit(c)` - value of the single digit character `c` in any base up
+to 36: `7` is 7, `f` and `F` are 15."
+digit(c): digit-values dict.get(c str.to-lower)
+
+` "`radix(base, s)` - parse string `s` as an unsigned integer in `base`
+(2 to 36); `ff` in base 16 is 255. Underscores are ignored."
+radix(base, s): {
+  step(acc, c): acc * base + digit(c)
+}.(foldl(step, 0, s str.letters remove(= "_")))
+
+` "`to-radix(base, n)` - render non-negative integer `n` in `base` (2 to
+36) with lower-case digits; 255 in base 2 is `11111111`."
+to-radix(base, n): {
+  digits: iterate(/ base, n) take-while(> 0) map(% base) reverse
+}.((n = 0) then("0", digits map(digit-chars !!) str.join-on("")))
+
+` "`sections(lines)` - split a list of lines into the blank-line separated
+sections of a puzzle input, dropping the blank lines."
+sections(lines): lines split-on(= "") remove(nil?)
+
+` "`lines(s)` - split string `s` on newlines (LF or CRLF), dropping one
+trailing empty line."
+lines(s): s str.split-on(c"\r?\n") when(last-blank?, butlast)
+
+` :internal
+last-blank?(xs): (xs non-nil?) ∧ ((xs last) = "")
+
+tests: {
+
+  ` { target: :test-ints }
+  test-ints: {
+    checks: [
+      ints("x=-3, y=14 1-3") //= [-3, 14, 1, -3],
+      uints("1-3 and 22") //= [1, 3, 22],
+      ints("no digits") //= [],
+      ints("123456789012") //= [123456789012]
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-radix }
+  test-radix: {
+    checks: [
+      radix(2, "1011") //= 11,
+      radix(16, "fF") //= 255,
+      radix(36, "z") //= 35,
+      radix(10, "1_000") //= 1000,
+      to-radix(2, 10) //= "1010",
+      to-radix(16, 255) //= "ff",
+      to-radix(2, 0) //= "0",
+      digit("F") //= 15
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-lines }
+  test-lines: {
+    checks: [
+      lines(c"a\nb\n") //= ["a", "b"],
+      lines("a") //= ["a"],
+      lines("") //= [],
+      lines(c"a\r\nb\r\n") //= ["a", "b"],
+      sections(["a", "", "b", "c", "", "", "d", ""]) //= [["a"], ["b", "c"], ["d"]]
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+}

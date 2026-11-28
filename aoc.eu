@@ -1,0 +1,30 @@
+{ doc: "Housekeeping for the Advent of Code 2026 solutions: targets that
+create a day from the template and give every day an input file. Run
+from the repository root, with the day number after the separator where
+one is needed:
+
+    eu -I aoc.eu -t new -- 5
+    eu -I aoc.eu -t inputs"
+  import: "template=text@template/dayNN.eu" }
+
+` "the day number given on the command line, as two digits"
+nn: io.args head num str.format("%02d")
+
+` "the directory of the day's solution"
+dir: "day{nn}"
+
+` "the template source with the day number filled in"
+source: template map(str.replace("NN", nn) ; str.suffix(c"\n")) str.join-on("")
+
+` { target: :new
+    doc: "create the day's directory, solution, placeholder example and empty input" }
+new: { :io
+  made: "mkdir {dir}" io.shell io.checked
+  solution: "cat > {dir}/day{nn}.eu" io.shell-with{stdin: source} io.checked
+  example: "cp template/example.txt {dir}/example.txt" io.shell io.checked
+  input: "touch {dir}/input.txt" io.shell io.checked
+}.("created {dir}")
+
+` { target: :inputs
+    doc: "give every day that has no input.txt an empty one, for a fresh clone or CI" }
+inputs: "for d in day[0-9][0-9]/; do touch $d/input.txt; done" io.shell io.checked io.map(const("inputs present"))
