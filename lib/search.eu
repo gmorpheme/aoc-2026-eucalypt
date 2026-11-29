@@ -1,0 +1,211 @@
+"AoC Search helpers:
+
+- a priority queue (`pq`)
+- breadth-first search (`bfs`)
+- Dijkstra (`dijkstra`)
+
+..each a namespace of functions. Nodes are any dict keys (numbers, strings,
+symbols or lists of those, so `[row, col]` and `[row, col, dir]` both work).
+
+A neighbour function maps a node to a list: of nodes for BFS, of `[cost, node]`
+pairs for Dijkstra. Import as a namespace, e.g. `search=search.eu`,
+and call `search.pq.insert(p, x, q)`, `search.bfs.to(nbrs, goal?, start)`."
+
+
+
+` "A priority queue built on dict.
+
+A queue is `[entries, seq]`: `entries` is a dict from `[priority, seq]`
+to item, and `seq` a counter that makes every key unique, so equal priorities
+never collide and come out first in, first out.
+
+Insert and pop are O(log n) (`dict.assoc`, `dict.pop-min`)."
+pq: {
+
+  ` "The empty priority queue."
+  empty: [dict.empty, 0]
+
+  ` "`pq.empty?(q)` - true if priority queue `q` holds nothing."
+  empty?[entries, _]: entries dict.empty?
+
+  ` "`pq.insert(p, x, q)` - priority queue `q` with item `x` added at priority `p`."
+  insert(p, x, [entries, seq]): [entries dict.assoc([p, seq], x), seq + 1]
+
+  first-pair[[p, _], x]: [p, x]
+
+  ` "`pq.min(q)` - the `[priority, item]` pair with the least priority in non-empty priority queue `q`; the earliest inserted of equal priorities."
+  min[entries, _]: entries dict.min first-pair
+
+  rest-of([_, _, rest], seq): [rest, seq]
+
+  ` "`pq.pop(q)` - non-empty priority queue `q` without its least item."
+  pop[entries, seq]: rest-of(entries dict.pop-min, seq)
+
+  push-pair(q, [p, x]): insert(p, x, q)
+
+  ` "`pq.of(pairs)` - a priority queue holding the `[priority, item]` pairs in list `pairs`."
+  of(pairs): pairs foldl(push-pair, empty)
+}
+
+` { export: :internal
+    doc: "Common utilities for the search namespaces" }
+common: {
+  push-unsettled(d, dist, h, [c, m]): (dist dict.contains?(m)) then(h, pq.insert(d + c, m, h))
+  visit(k, [fresh, seen], n): (seen dict.contains?(n)) then([fresh, seen], [n ‖ fresh, seen dict.assoc(n, k)])
+  relax(nbrs, d, n, dist, h): nbrs(n) foldl(push-unsettled(d, dist), h)
+}
+
+` "Breadth-first search"
+bfs: {
+
+  ` "`bfs.all(nbrs, starts)` - dict from every node reachable from the list `starts` to its fewest-steps distance."
+  all(nbrs, starts): {
+    layer(frontier, seen, k): (frontier nil?) then(seen, expand(frontier mapcat(nbrs) foldl(common.visit(k), [[], seen]), k))
+    expand([fresh, seen], k): layer(fresh, seen, k + 1)
+  }.(layer(starts, starts map(flip(pair, 0)) dict.of, 1))
+
+  ` "`bfs.from(nbrs, start)` - dict from every node reachable from `start` to its fewest-steps distance."
+  from(nbrs, start): all(nbrs, [start])
+
+  ` "`bfs.to(nbrs, goal?, start)` - fewest steps from `start` to a node
+satisfying `goal?`, or `null` if none is reachable. Stops at the first
+layer that holds a goal."
+  to(nbrs, goal?, start): {
+    layer(frontier, seen, k): cond[
+      frontier nil? => null,
+      frontier any(goal?) => k,
+      expand(frontier mapcat(nbrs) foldl(common.visit(k + 1), [[], seen]), k)]
+    expand([fresh, seen], k): layer(fresh, seen, k + 1)
+  }.(layer([start], [[start, 0]] dict.of, 0))
+}
+
+` "Dijkstra's algorithm (and A*)"
+dijkstra: {
+
+  ` "`dijkstra.all(nbrs, starts)` - dict from every node reachable from the list `starts` to its least total cost."
+  all(nbrs, starts): {
+    go(h, dist): pq.empty?(h) then(dist, settle(h pq.min, h pq.pop, dist))
+    settle([d, n], rest, dist): (dist dict.contains?(n)) then(go(rest, dist), go(common.relax(nbrs, d, n, dist, rest), dist dict.assoc(n, d)))
+  }.(go(starts map(pair(0)) pq.of, dict.empty))
+
+  ` "`dijkstra.from(nbrs, start)` - dict from every node reachable from `start` to its least total cost."
+  from(nbrs, start): all(nbrs, [start])
+
+  ` "`dijkstra.to(nbrs, goal?, start)` - least total cost from `start` to a
+node satisfying `goal?`, or `null` if none is reachable. Stops as soon
+as a goal is settled."
+  to(nbrs, goal?, start): {
+    go(h, dist): pq.empty?(h) then(null, settle(h pq.min, h pq.pop, dist))
+    settle([d, n], rest, dist): cond[
+      dist dict.contains?(n) => go(rest, dist),
+      goal?(n) => d,
+      go(common.relax(nbrs, d, n, dist, rest), dist dict.assoc(n, d))]
+  }.(go(pq.insert(0, start, pq.empty), dict.empty))
+
+  ` "`dijkstra.astar(nbrs, h, goal?, start)` - A*: least total cost from `start` to a
+node satisfying `goal?`, or `null` if none is reachable, steering by the
+heuristic `h(node)`, an estimate of the cost still to go.
+
+The answer is the least cost when `h` is consistent: zero at a goal and
+never more than the cost of a step plus `h` of where it leads (Manhattan
+distance, where every step costs at least 1). With `h` always 0 this is
+`dijkstra.to`."
+  astar(nbrs, h, goal?, start): {
+    push(g, done, q, [c, m]): (done dict.contains?(m)) then(q, pq.insert(g + c + h(m), [g + c, m], q))
+    go(q, done): pq.empty?(q) then(null, settle(q pq.min second, q pq.pop, done))
+    settle([g, n], rest, done): cond[
+      done dict.contains?(n) => go(rest, done),
+      goal?(n) => g,
+      go(nbrs(n) foldl(push(g, done), rest), done dict.assoc(n, g))]
+  }.(go(pq.insert(h(start), [0, start], pq.empty), dict.empty))
+}
+
+tests: {
+
+  ` { doc: "A maze and its neighbour functions, for the tests."
+      export: :internal
+      import: "grid=grid.eu" }
+  fixture: {
+    maze: grid.of(["S.#.", "..#.", "...E", "##.."])
+
+    open?(p): maze.at(p) != "#"
+
+    steps(p): maze.neighbours4(p) filter(open?)
+
+    # Moving down costs 10, every other move costs 1.
+    costs(p): p steps map(cost-to(p))
+
+    cost-to([r, _], q): [((q first) > r) then(10, 1), q]
+
+    # A consistent estimate of the cost to the exit: every move costs at least 1.
+    to-exit(p): grid.manhattan([2, 3], p)
+  }
+
+  ` :internal
+  add-tie(q, i): pq.insert(1, i, q)
+
+  ` { target: :test-pq }
+  test-pq: {
+    ` :suppress
+    h: [[5, :a], [1, :b], [3, :c], [9, :e], [2, :d]] pq.of
+    ` :suppress
+    drained: iterate(pq.pop, h) take(5) map(pq.min)
+    ` :suppress
+    ties-queue: range(0, 12) foldl(add-tie, pq.empty)
+    ` :suppress
+    ties: iterate(pq.pop, ties-queue) take(12)
+    checks: [
+      pq.empty pq.empty? //= true,
+      not(h pq.empty?),
+      h pq.min //= [1, :b],
+      drained map(first) //= [1, 2, 3, 5, 9],
+      drained map(second) //= [:b, :d, :c, :a, :e],
+      iterate(pq.pop, h) nth(5) pq.empty? //= true,
+      ties map(pq.min ; second) //= range(0, 12),
+      ties map(pq.min ; first) //= repeat(1) take(12)
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-bfs }
+  test-bfs: {
+    ` :suppress
+    dist: bfs.from(fixture.steps, [0, 0])
+    checks: [
+      dist dict.get[2, 3] //= 5,
+      dist dict.get[0, 3] //= 7,
+      dist dict.get[0, 0] //= 0,
+      dist dict.size //= 12,
+      dist dict.contains?[3, 0] //= false,
+      bfs.all(fixture.steps, [[0, 0], [3, 3]]) dict.get([2, 3]) //= 1,
+      bfs.all(fixture.steps, [[0, 0], [3, 3]]) dict.get([3, 3]) //= 0,
+      bfs.all(fixture.steps, [[0, 0], [3, 3]]) dict.get([0, 1]) //= 1,
+      bfs.to(fixture.steps, = [2, 3], [0, 0]) //= 5,
+      bfs.to(fixture.steps, = [0, 0], [0, 0]) //= 0,
+      bfs.to(fixture.steps, = [3, 0], [0, 0]) //= null
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+  ` { target: :test-dijkstra }
+  test-dijkstra: {
+    ` :suppress
+    dist: dijkstra.from(fixture.costs, [0, 0])
+    checks: [
+      dist dict.get[0, 0] //= 0,
+      dist dict.get[1, 0] //= 10,
+      dist dict.get[2, 3] //= 23,
+      dist dict.get[0, 3] //= 25,
+      dist dict.size //= 12,
+      dijkstra.all(fixture.costs, [[0, 0], [3, 3]]) dict.get([2, 3]) //= 1,
+      dijkstra.to(fixture.costs, = [2, 3], [0, 0]) //= 23,
+      dijkstra.to(fixture.costs, = [3, 0], [0, 0]) //= null,
+      dijkstra.astar(fixture.costs, fixture.to-exit, = [2, 3], [0, 0]) //= 23,
+      dijkstra.astar(fixture.costs, const(0), = [2, 3], [0, 0]) //= 23,
+      dijkstra.astar(fixture.costs, fixture.to-exit, = [0, 0], [0, 0]) //= 0,
+      dijkstra.astar(fixture.costs, const(0), = [3, 0], [0, 0]) //= null
+    ]
+    RESULT: checks all-true? then(:PASS, :FAIL)
+  }
+
+}

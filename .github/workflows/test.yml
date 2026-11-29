@@ -1,0 +1,49 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Daily, to catch breakage from changes on eucalypt master.
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out eucalypt master
+        uses: actions/checkout@v4
+        with:
+          repository: curvelogic/eucalypt
+          ref: master
+          path: eucalypt
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: eucalypt
+
+      - name: Build eu
+        run: cargo build --release --manifest-path eucalypt/Cargo.toml
+
+      - name: Put eu on the PATH
+        run: echo "$GITHUB_WORKSPACE/eucalypt/target/release" >> "$GITHUB_PATH"
+
+      # Inputs are never committed, and a day file imports its input.txt
+      # whenever it is loaded.
+      - name: Create empty inputs
+        run: eu -I aoc.eu -t inputs
+
+      - name: Type check
+        run: eu check --strict aoc.eu lib/*.eu day*/*.eu
+
+      - name: Run the tests
+        run: eu test lib day*/

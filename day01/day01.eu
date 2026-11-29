@@ -1,0 +1,40 @@
+{ doc: "Advent of Code 2026, day 01: TITLE.
+
+Part 1: ...
+
+Part 2: ...
+
+Approach: ..."
+  import: [
+    "parse=../lib/parse.eu",
+    "grid=../lib/grid.eu",
+    "search=../lib/search.eu",
+    "cycle=../lib/cycle.eu"
+  ]
+}
+
+` "`read-input(lines)` - turn input lines into the structure both parts take."
+read-input(lines): lines
+
+` "`part-1(lines)` - the part 1 answer for the puzzle input `lines`."
+part-1(lines): lines read-input count
+
+` "`part-2(lines)` - the part 2 answer for the puzzle input `lines`."
+part-2(lines): lines read-input count
+
+
+` { target: :test-example import: "example=example.txt" }
+test-example: {
+  checks: [
+#    example part-1 //= :todo,
+#    example part-2 //= :todo
+  ]
+  RESULT: checks all-true? then(:PASS, :FAIL)
+}
+
+
+` { target: :part-1 import: "input=input.txt" }
+answer-1: input part-1
+
+` { target: :part-2 import: "input=input.txt" }
+answer-2: input part-2
