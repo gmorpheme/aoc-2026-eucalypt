@@ -1,6 +1,6 @@
 # aoc-2026-eucalypt
 
-Advent of Code 2026 solutions in [eucalypt](https://github.com/curvelogic/eucalypt).
+Advent of Code 2026 solutions in [eucalypt](https://eucalypt.curvelogic.info).
 
 ## Setup
 
