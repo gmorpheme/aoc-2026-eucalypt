@@ -1,40 +1,32 @@
-{ doc: "Advent of Code 2026, day 01: TITLE.
+{ doc: "Advent of Code 2026, day 01: Dusty Shed.
 
-Part 1: ...
+Both parts trivial, using prelude's `frequencies` function, so all
+done in 'forward' point-free style for fun.
 
-Part 2: ...
-
-Approach: ..."
-  import: [
-    "parse=../lib/parse.eu",
-    "grid=../lib/grid.eu",
-    "search=../lib/search.eu",
-    "cycle=../lib/cycle.eu"
-  ]
+`;` is a function composition operator, like `∘` but with arguments reversed.
+"
 }
 
-` "`read-input(lines)` - turn input lines into the structure both parts take."
-read-input(lines): lines
+read-ids: map(num)
 
-` "`part-1(lines)` - the part 1 answer for the puzzle input `lines`."
-part-1(lines): lines read-input count
+ordered: frequencies ; dict.to-list ; sort-by-num(second) ; map(first)
 
-` "`part-2(lines)` - the part 2 answer for the puzzle input `lines`."
-part-2(lines): lines read-input count
+part-1: read-ids ; ordered ; reverse ; take(3) ; foldl(*, 1)
 
-
-` { target: :test-example import: "example=example.txt" }
-test-example: {
-  checks: [
-#    example part-1 //= :todo,
-#    example part-2 //= :todo
-  ]
-  RESULT: checks all-true? then(:PASS, :FAIL)
-}
-
+part-2: read-ids ; ordered ; take(3) ; foldl(*, 1)
 
 ` { target: :part-1 import: "input=input.txt" }
 answer-1: input part-1
 
 ` { target: :part-2 import: "input=input.txt" }
 answer-2: input part-2
+
+` { target: :test-example import: "example=example.txt" }
+test-example: {
+
+  checks: [
+    example part-1 //= 186276,
+    example part-2 //= 193050
+  ]
+  RESULT: checks all-true?
+}
