@@ -1,11 +1,10 @@
-{ doc: "Advent of Code 2026, day 01: Dusty Shed.
+"Advent of Code 2026, day 01: Dusty Shed.
 
 Both parts trivial, using prelude's `frequencies` function, so all
 done in 'forward' point-free style for fun.
 
 `;` is a function composition operator, like `∘` but with arguments reversed.
 "
-}
 
 read-ids: map(num)
 
