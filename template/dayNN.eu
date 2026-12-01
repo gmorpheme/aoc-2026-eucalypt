@@ -13,14 +13,11 @@ Approach: ..."
   ]
 }
 
-` "`read-input(lines)` - turn input lines into the structure both parts take."
-read-input(lines): lines
+parse-input(lines): lines
 
-` "`part-1(lines)` - the part 1 answer for the puzzle input `lines`."
-part-1(lines): lines read-input count
+part-1(input): input parse-input count
 
-` "`part-2(lines)` - the part 2 answer for the puzzle input `lines`."
-part-2(lines): lines read-input count
+part-2(input): input parse-input count
 
 
 ` { target: :test-example import: "example=example.txt" }
