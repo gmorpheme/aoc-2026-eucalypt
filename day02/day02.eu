@@ -1,37 +1,59 @@
-{ doc: "Advent of Code 2026, day 02: TITLE.
+"Advent of Code 2026, day 02: Fulminating Farmland.
 
-Part 1: ...
+Part 1: bump a value calculated using mod and foldl accumulate
+Part 2: same bump + a certain number of full sixes and foldl accumulate
 
-Part 2: ...
+Language features demonstrated:
+- sections `(6 -)`, `=0` etc.
+- forward composition operator `;`
+- ℕ for natural numbers
+- generalised lookup for locals vars idiom, see `bump`
 
-Approach: ..."
-  import: [
-    "parse=../lib/parse.eu",
-    "grid=../lib/grid.eu",
-    "search=../lib/search.eu",
-    "cycle=../lib/cycle.eu"
-  ]
-}
+"
+to-symbols: str.letters ; map(sym)
 
-parse-input(lines): lines
+r-map: ℕ zip-kv("roygbv" to-symbols)
 
-part-1(input): input parse-input count
+parse(prog): prog to-symbols map(lookup-in(r-map))
 
-part-2(input): input parse-input count
+bump(n, i): { inc(i, n): mod(i - n, 6) when(=0, ->6) }.(n + inc(i, n))
+
+bumpc(n, [i, c]): bump(n, i) + (6 * (c - 1))
+
+ops(rs): rs frequencies dict.to-list sort-by-num(first ; when(=0, ->6) ; (6 -))
+
+p1(prog): prog parse foldl(bump, 0)
+
+p2(prog): prog parse ops foldl(bumpc, 0)
 
 
-` { target: :test-example import: "example=example.txt" }
-test-example: {
+
+` { target: :test-examples }
+test-examples: {
+
+  ex: {
+    obbvb: 16
+    roygbv: 11
+    vbgyor: 30
+    vvvvvv: 35
+  }
+
+  ex2: {
+    rybryb:32
+    vrvbvg: 33
+    groovyyoyo: 55
+    roygbvroygbvroygbv: 103
+  }
+
   checks: [
-    # example part-1 //= :todo,
-    # example part-2 //= :todo
+    ex keys map(str.of) map(p1) //= ex values,
+    ex2 keys map(str.of) map(p2) //= ex2 values,
   ]
   RESULT: checks all-true? then(:PASS, :FAIL)
 }
 
-
 ` { target: :part-1 import: "input=input.txt" }
-answer-1: input part-1
+answer-1: input first p1
 
 ` { target: :part-2 import: "input=input.txt" }
-answer-2: input part-2
+answer-2: input first p2
