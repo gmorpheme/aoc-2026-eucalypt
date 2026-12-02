@@ -1,6 +1,17 @@
 # aoc-2026-eucalypt
 
-Advent of Code 2026 solutions in [eucalypt](https://eucalypt.curvelogic.info).
+Advent of Code 2026 solutions in
+[eucalypt](https://eucalypt.curvelogic.info).
+
+## Solutions
+
+For syntax highlighting you'll need to view in the Eucalypt Playground:
+
+| Day | Notes |
+|---|---|
+| [day 1](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day01/day01.eu) |   |
+| [day 2](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day02/day02.eu) | [Playground-executable version](https://eucalypt.curvelogic.info/play/#z=dZNNjpswGIav8srZ2B3MBFCycDRziu7qLoA4KQrYrm1o3Ci7XqEX7EkqQzrJVC0L4xc93-M_fCHejK5VRJBguI9DY3ov4IPLexWCch47DLWlPg5MaqkdH2or8OvHT3zvLD9NVBJn4rGZJMFdMbO2dl5R68yRCaTXAzBLe2NOo-WdprOWzVXNOFiqM3RM4IJOt7TLoJnAYPa0A4fOsGX49kVp-rLOwF-3DNecajzd6TdTm1SfugztZyZwd-MJdIsPoC04ioU31lPnmYDzODj1dVS67ZTHvmtDHgzvOx_gjQu8iVyPAz10zgfs_prLLpn5orTFu_XPO4KD6fc9TXPJsF6w8h-Ysf4Bbf-wUq_wUfngU1edBS5SA6Zppkag2KawHIhAUaQ0NcdonEC1ntP8CFQbqa-Lorw5XGxcbERVzpybmukoUFUpHZ0xU4wmGoHN5j7GYytQrKubNK2cq3M92F55AXXGScXl0NO_ZQ5s7tuC4fn55TUBU92Pyqe9eFdY_qeyZFjdSsu3WqlX-zrUApLkeS6J1Ctb1ALpI2yRYvkWS6lJRg7GDXUggsR66ElGBrNPt2HUXSDX3w) |
+
 
 ## Setup
 
