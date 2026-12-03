@@ -5,13 +5,16 @@ Advent of Code 2026 solutions in
 
 ## Solutions
 
-For syntax highlighting you'll need to view in the Eucalypt Playground:
+For syntax highlighting you'll need to view in the [Eucalypt
+Playground](https://eucalypt.curvelogic.info/play/). Links below.
 
-| Day | Notes |
+In some cases where the execution requirements aren't too great, there are versions which will can be run in the Playground.
+
+| Day | Playground version |
 |---|---|
 | [day 1](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day01/day01.eu) |   |
 | [day 2](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day02/day02.eu) | [Playground-executable version](https://eucalypt.curvelogic.info/play/#z=dZPPjtMwEIdf5SfvxWGTbpOqPbjalRCsxGElEHAjSCSp27Wa2MZ_Qt2qt30FXpAnQU6Wtosgh8QTffNlZhwfiFXeNJww4lRmQ1er1jJYZyYtd44biyW6SlMbuqSUpTRZV2mGX08_sRc62_a0JEaFTd2XBGfFwOrKWE61UZuEIT4ugEHaKrX1OhOSDtpkyKp9p6lMIRKGA4RsqEghE4ZOrahABplikeDHI5f0dpoiu1skOE6oxPWZPpmaqPoiUjRfE4azG9egC7wCbZAhH3mlLTU2YTAWa8O_ey4bwS1WonETp7JWWAerjMvqkEnf0bUw1mH5Vy3LaM5Gpc5f9D9MBGvVrloaa0kxHbHiH5jS9gJt_rClvMJnbp2NS75jOJQSUHXd1wz5IgbjhjDkeYz6ehOUYZhNh2i4GGbzUh5HRfHsMKE2oWazYuBMX_cbhtksRhujVB-CCophPj9_4_LOkE9nz9LYecZ3Vadbbhn4Dlsexk2P_5ZaJ8Na5wlubm7vItBXrec2zuJFYvGfzOKUWZxS42g--do64bzjEBJBeQPDqxba7_dtfKe9wyM3nEX-G5j1WhtuLUq5qlzFUJJztyXBFT48vH5z_-79w9v7j7GviiGC0Hks9hQVpSQpWSvTVY4wEqquJSnp1CoeLi-FI8ff) |
-
+| [day 3](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day03/day03.eu) | |
 
 ## Setup
 
