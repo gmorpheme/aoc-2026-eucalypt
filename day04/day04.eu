@@ -30,27 +30,16 @@ unify(st, i): {
   val: st.barcode vec.nth(i)
   binding: st.env dict.get-or(r, val)
 }.(cond[
-  ¬st.ok => st,
   binding = "?" ∧ val ≠ "?" => st update-value(:env, dict.assoc(r, val)),
   binding = val ∨ val = "?" => st update-value(:env, dict.assoc(r, binding)),
   binding ≠ val => st set-value(:ok, false),
 ])
 
-` { doc: "Return `n` if text is generatable cycling `n` else null."
-    type: "string → number → (number | null)" }
-check-n(text, n): range(0, text str.len)
-  scanl(unify, new-state(text, n))
-  drop-while(.ok)
-  nil?
-  then(n, null)
+` { doc: "Return `n` if text is generatable cycling `n` else null." type: "string → number → bool" }
+check-n?(text, n): range(0, text str.len) scanl(unify, new-state(text, n)) drop-while(.ok) nil?
 
-` { doc: "Find first modulus that work"
-    type: "string -> number"
-  }
-solve(text): range(1, text str.len inc)
-  map(check-n(text))
-  drop-while(null?)
-  first
+` { doc: "Find first modulus that work" type: "string -> number" }
+solve(text): range(1, text str.len inc) find(check-n?(text))
 
 part-1(lines): lines map(solve) sum
 
