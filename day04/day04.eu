@@ -35,10 +35,10 @@ unify(st, i): {
   binding ≠ val => st { ok: false },
 ])
 
-` { doc: "true iff text is `v` can be satisfied with `n` length cycle." type: "vec → number → bool" }
+` { doc: "true iff barcode `v` can be satisfied with `n` length cycle." type: "vec → number → bool" }
 check-n?(v, n): range(0, v vec.len) scanl(unify, new-state(v, n)) drop-while(.ok) nil?
 
-` { doc: "find first cycle length that works for the barcode text" type: "string -> number" }
+` { doc: "find first cycle length that works for the barcode `text`" type: "string -> number" }
 solve(text): range(1, text str.len inc) find(check-n?(text str.letters vec.of))
 
 part-1(lines): lines map(solve) sum
