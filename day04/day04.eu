@@ -1,9 +1,8 @@
-{ doc: "Advent of Code 2026, day 04: Perilous Pier.
+"Advent of Code 2026, day 04: Perilous Pier.
 
 Rather brute-force check of every cycle length for every barcode but
 exiting early using `scanl` instead of `foldl`. "
 
-}
 
 ` { result-def: "State"
     type: s"vec -> dict → number → bool → {modulus: number, env: dict, barcode: vec, ok: bool}"}
