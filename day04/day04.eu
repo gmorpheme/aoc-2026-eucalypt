@@ -1,0 +1,67 @@
+{ doc: "Advent of Code 2026, day 04: Perilous Pier.
+
+Rather brute-force. Check each possible cycle length until one works.
+The fiddly bit is arranging early exit when cycles fail which requires
+`scanl` instead of `foldl`.
+"
+}
+
+` { type-def: "State"}
+state(vector, d, n, o): {
+  modulus: n
+  env: d
+  seq: vector
+  ok: o
+
+  g(i): env dict.get-or(i % modulus, vector vec.nth(i % modulus))
+
+  u(i, v): { c: g(i) }.(cond[
+    c = "?" ∧ v ≠ "?" => state(vector, env dict.assoc(i % modulus, v), n, ok),
+    c = v ∨ v = "?" => state(vector, env dict.assoc(i % modulus, c), n, ok),
+    c ≠ v => state(vector, env, n, false),
+  ])
+}
+
+` { type: "State -> num -> State" }
+unify(st, i): st.ok then(st.u(i, st.seq vec.nth(i)), st)
+
+` { type: "str -> num -> State" }
+new-state(text, n): state(text str.letters vec.of, dict.empty, n, true)
+
+` "Return `n` if text is generatable cycling `n` else null."
+check-n(text, n): range(0, text str.len)
+  scanl(unify, new-state(text, n))
+  drop-while(.ok)
+  nil?
+  then(n, null)
+
+` "Find first modulus that works"
+solve(text): range(1, text str.len inc)
+  map(check-n(text))
+  drop-while(null?)
+  first
+
+part-1(lines): lines map(solve) sum
+
+part-2(lines): lines str.join-on("") solve
+
+` { target: :test-example import: "example=example.txt" }
+test-example: {
+
+  checks: [
+    "rgbrgbrgbr" solve //= 3,
+    "?rv" solve //= 2,
+    "o??v???y" solve //= 5,
+    "??bg?v??" solve //= 4,
+    "??b?????" solve //= 1,
+    "???" solve //= 1,
+    "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r" solve //= 16
+  ]
+  RESULT: checks all-true? then(:PASS, :FAIL)
+}
+
+` { target: :part-1 import: "input=input.txt" }
+answer-1: input part-1
+
+` { target: :part-2 import: "input=input.txt" }
+answer-2: input part-2
