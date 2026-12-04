@@ -5,7 +5,7 @@ exiting early using `scanl` instead of `foldl`. "
 
 
 ` { result-def: "State"
-    type: s"vec -> dict → number → bool → {modulus: number, env: dict, barcode: vec, ok: bool}"}
+    type: s"vec → dict → number → bool → {modulus: number, env: dict, barcode: vec, ok: bool}"}
 state(vector, d, n, o): {
 
   ` "The cycle length we're currently exploring"
@@ -24,7 +24,7 @@ state(vector, d, n, o): {
 ` { type: "vec → number → State" }
 new-state(v, n): state(v, dict.empty, n, true)
 
-` { type: "State → State"}
+` { type: "State → number → State"}
 unify(st, i): {
   r: i % st.modulus
   val: st.barcode vec.nth(i)

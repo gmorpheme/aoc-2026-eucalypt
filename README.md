@@ -10,12 +10,14 @@ Playground](https://eucalypt.curvelogic.info/play/). Links below.
 
 In some cases where the execution requirements aren't too great, there are versions which will can be run in the Playground.
 
-| Day | Playground version |
-|---|---|
-| [day 1](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day01/day01.eu) |   |
-| [day 2](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day02/day02.eu) | [Playground-executable version](https://eucalypt.curvelogic.info/play/#z=dZPPjtMwEIdf5SfvxWGTbpOqPbjalRCsxGElEHAjSCSp27Wa2MZ_Qt2qt30FXpAnQU6Wtosgh8QTffNlZhwfiFXeNJww4lRmQ1er1jJYZyYtd44biyW6SlMbuqSUpTRZV2mGX08_sRc62_a0JEaFTd2XBGfFwOrKWE61UZuEIT4ugEHaKrX1OhOSDtpkyKp9p6lMIRKGA4RsqEghE4ZOrahABplikeDHI5f0dpoiu1skOE6oxPWZPpmaqPoiUjRfE4azG9egC7wCbZAhH3mlLTU2YTAWa8O_ey4bwS1WonETp7JWWAerjMvqkEnf0bUw1mH5Vy3LaM5Gpc5f9D9MBGvVrloaa0kxHbHiH5jS9gJt_rClvMJnbp2NS75jOJQSUHXd1wz5IgbjhjDkeYz6ehOUYZhNh2i4GGbzUh5HRfHsMKE2oWazYuBMX_cbhtksRhujVB-CCophPj9_4_LOkE9nz9LYecZ3Vadbbhn4Dlsexk2P_5ZaJ8Na5wlubm7vItBXrec2zuJFYvGfzOKUWZxS42g--do64bzjEBJBeQPDqxba7_dtfKe9wyM3nEX-G5j1WhtuLUq5qlzFUJJztyXBFT48vH5z_-79w9v7j7GviiGC0Hks9hQVpSQpWSvTVY4wEqquJSnp1CoeLi-FI8ff) |
-| [day 3](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day03/day03.eu) | |
-| [day 4](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day04/day04.eu) | |
+| Day | Part 1 | Part 2 | Playground version |
+|---|---|---|---|
+| [day 1](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day01/day01.eu) | <0.1 s | <0.1 s |   |
+| [day 2](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day02/day02.eu) | <0.1 s | <0.1 s | [Playground-executable version](https://eucalypt.curvelogic.info/play/#z=dZPPjtMwEIdf5SfvxWGTbpOqPbjalRCsxGElEHAjSCSp27Wa2MZ_Qt2qt30FXpAnQU6Wtosgh8QTffNlZhwfiFXeNJww4lRmQ1er1jJYZyYtd44biyW6SlMbuqSUpTRZV2mGX08_sRc62_a0JEaFTd2XBGfFwOrKWE61UZuEIT4ugEHaKrX1OhOSDtpkyKp9p6lMIRKGA4RsqEghE4ZOrahABplikeDHI5f0dpoiu1skOE6oxPWZPpmaqPoiUjRfE4azG9egC7wCbZAhH3mlLTU2YTAWa8O_ey4bwS1WonETp7JWWAerjMvqkEnf0bUw1mH5Vy3LaM5Gpc5f9D9MBGvVrloaa0kxHbHiH5jS9gJt_rClvMJnbp2NS75jOJQSUHXd1wz5IgbjhjDkeYz6ehOUYZhNh2i4GGbzUh5HRfHsMKE2oWazYuBMX_cbhtksRhujVB-CCophPj9_4_LOkE9nz9LYecZ3Vadbbhn4Dlsexk2P_5ZaJ8Na5wlubm7vItBXrec2zuJFYvGfzOKUWZxS42g--do64bzjEBJBeQPDqxba7_dtfKe9wyM3nEX-G5j1WhtuLUq5qlzFUJJztyXBFT48vH5z_-79w9v7j7GviiGC0Hks9hQVpSQpWSvTVY4wEqquJSnp1CoeLi-FI8ff) |
+| [day 3](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day03/day03.eu) | 14 s | 18 s | |
+| [day 4](https://eucalypt.curvelogic.info/play/#gh=gmorpheme/aoc-2026-eucalypt/main/day04/day04.eu) | 0.7 s | 18 s | |
+
+Timings are wall-clock times for a single run of `eu dayNN/dayNN.eu -t part-N` with eucalypt 0.16.1 on an Apple M3 Max.
 
 ## Setup
 

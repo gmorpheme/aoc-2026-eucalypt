@@ -8,11 +8,13 @@ done in 'forward' point-free style for fun.
 
 read-ids: map(num)
 
-ordered: frequencies ; dict.to-list ; sort-by-num(second) ; map(first)
+ascending-by-freq: frequencies ; dict.to-list ; sort-by-num(second) ; map(first)
 
-part-1: read-ids ; ordered ; reverse ; take(3) ; foldl(*, 1)
+descending-by-freq: frequencies ; dict.to-list ; sort-by-num(second; negate) ; map(first)
 
-part-2: read-ids ; ordered ; take(3) ; foldl(*, 1)
+part-1: read-ids ; descending-by-freq ; take(3) ; foldl(*, 1)
+
+part-2: read-ids ; ascending-by-freq ; take(3) ; foldl(*, 1)
 
 ` { target: :part-1 import: "input=input.txt" }
 answer-1: input part-1
