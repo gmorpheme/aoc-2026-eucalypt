@@ -1,41 +1,53 @@
 { doc: "Advent of Code 2026, day 04: Perilous Pier.
 
-Rather brute-force. Check each possible cycle length until one works.
-The fiddly bit is arranging early exit when cycles fail which requires
-`scanl` instead of `foldl`.
-"
+Rather brute-force check of every cycle length for every barcode but
+exiting early using `scanl` instead of `foldl`. "
+
 }
 
-` { type-def: "State"}
+` { result-def: "State"
+    type: s"vec -> dict → number → bool → {modulus: number, env: dict, barcode: vec, ok: bool}"}
 state(vector, d, n, o): {
+
+  ` "The cycle length we're currently exploring"
   modulus: n
+
+  ` "Mapping of remainder mod n to value that satisfies every position so far"
   env: d
-  seq: vector
+
+  ` "Bar-code as vector"
+  barcode: vector
+
+  ` "true iff we haven't found any contradictions yet"
   ok: o
-
-  g(i): env dict.get-or(i % modulus, vector vec.nth(i % modulus))
-
-  u(i, v): { c: g(i) }.(cond[
-    c = "?" ∧ v ≠ "?" => state(vector, env dict.assoc(i % modulus, v), n, ok),
-    c = v ∨ v = "?" => state(vector, env dict.assoc(i % modulus, c), n, ok),
-    c ≠ v => state(vector, env, n, false),
-  ])
 }
 
-` { type: "State -> num -> State" }
-unify(st, i): st.ok then(st.u(i, st.seq vec.nth(i)), st)
-
-` { type: "str -> num -> State" }
+` { type: "str → number → State" }
 new-state(text, n): state(text str.letters vec.of, dict.empty, n, true)
 
-` "Return `n` if text is generatable cycling `n` else null."
+` { type: "State → State"}
+unify(st, i): {
+  r: i % st.modulus
+  val: st.barcode vec.nth(i)
+  binding: st.env dict.get-or(r, val)
+}.(cond[
+  ¬st.ok => st,
+  binding = "?" ∧ val ≠ "?" => st update-value(:env, dict.assoc(r, val)),
+  binding = val ∨ val = "?" => st update-value(:env, dict.assoc(r, binding)),
+  binding ≠ val => st set-value(:ok, false),
+])
+
+` { doc: "Return `n` if text is generatable cycling `n` else null."
+    type: "string → number → (number | null)" }
 check-n(text, n): range(0, text str.len)
   scanl(unify, new-state(text, n))
   drop-while(.ok)
   nil?
   then(n, null)
 
-` "Find first modulus that works"
+` { doc: "Find first modulus that work"
+    type: "string -> number"
+  }
 solve(text): range(1, text str.len inc)
   map(check-n(text))
   drop-while(null?)
@@ -45,10 +57,10 @@ part-1(lines): lines map(solve) sum
 
 part-2(lines): lines str.join-on("") solve
 
-` { target: :test-example import: "example=example.txt" }
+` { target: :test-example }
 test-example: {
 
-  checks: [
+  RESULT: [
     "rgbrgbrgbr" solve //= 3,
     "?rv" solve //= 2,
     "o??v???y" solve //= 5,
@@ -56,8 +68,8 @@ test-example: {
     "??b?????" solve //= 1,
     "???" solve //= 1,
     "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r" solve //= 16
-  ]
-  RESULT: checks all-true? then(:PASS, :FAIL)
+  ] all-true?
+
 }
 
 ` { target: :part-1 import: "input=input.txt" }
