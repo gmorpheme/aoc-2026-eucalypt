@@ -11,7 +11,7 @@ state(vector, d, n, o): {
   ` "The cycle length we're currently exploring"
   modulus: n
 
-  ` "Mapping of remainder mod n to value that satisfies every position so far"
+  ` "Mapping of remainder to value that satisfies every position q * n + r so far"
   env: d
 
   ` "Bar-code as vector"
@@ -21,29 +21,31 @@ state(vector, d, n, o): {
   ok: o
 }
 
-` { type: "str → number → State" }
-new-state(text, n): state(text str.letters vec.of, dict.empty, n, true)
+` { type: "vec → number → State" }
+new-state(v, n): state(v, dict.empty, n, true)
 
 ` { type: "State → State"}
 unify(st, i): {
   r: i % st.modulus
   val: st.barcode vec.nth(i)
-  binding: st.env dict.get-or(r, val)
+  binding: st.env dict.get-or(r, "?")
 }.(cond[
-  binding = "?" ∧ val ≠ "?" => st update-value(:env, dict.assoc(r, val)),
-  binding = val ∨ val = "?" => st update-value(:env, dict.assoc(r, binding)),
-  binding ≠ val => st set-value(:ok, false),
+  binding = "?" ∧ val ≠ "?" => st { env: st.env dict.assoc(r, val) },
+  binding = val ∨ val = "?" => st,
+  binding ≠ val => st { ok: false },
 ])
 
-` { doc: "Return `n` if text is generatable cycling `n` else null." type: "string → number → bool" }
-check-n?(text, n): range(0, text str.len) scanl(unify, new-state(text, n)) drop-while(.ok) nil?
+` { doc: "true iff text is `v` can be satisfied with `n` length cycle." type: "vec → number → bool" }
+check-n?(v, n): range(0, v vec.len) scanl(unify, new-state(v, n)) drop-while(.ok) nil?
 
-` { doc: "Find first modulus that work" type: "string -> number" }
-solve(text): range(1, text str.len inc) find(check-n?(text))
+` { doc: "find first cycle length that works for the barcode text" type: "string -> number" }
+solve(text): range(1, text str.len inc) find(check-n?(text str.letters vec.of))
 
 part-1(lines): lines map(solve) sum
 
 part-2(lines): lines str.join-on("") solve
+
+
 
 ` { target: :test-example }
 test-example: {
