@@ -14,38 +14,38 @@ read-op-inventory(text): {
   word-ops: str.matches-with("\[(oct|bksp)\]") ; map(tail ; map(sym))
 }.([arith-ops, subst-ops, word-ops] mapcat(@ text))
 
-ops: {
-  enter(n, a): n * 10 + a
-  div(n, a): n / a
-  mul(n, a): n * a
+ops[a, b]: {
+  enter(n): n * 10 + a
+  div(n): n / a
+  mul(n): n * a
   bksp(n): n / 10
   oct(n): (n < 8) then(n, oct(n / 8) * 10 + n % 8)
-  subst(n, a, b): if(
+  subst(n): if(
     n < 10,
     n when(= a, ->b),
-    10 * subst(n / 10, a, b) + ((n % 10) when(=a, ->b)))
+    10 * subst(n / 10) + ((n % 10) when(=a, ->b)))
 }
 
-run1(n, [f : args]): apply(ops lookup(f), n ‖ args)
+to-function[f, a, b]: ops[a, b] lookup(f)
 
-run(ops): ops foldl(run1, 0)
+run(op-fns): op-fns foldl(flip(@), 0)
 
-` "Generate all len <= `n` repeated selections from `ops`"
-generate(n, ops): n zero? then([[]], cross(cons, ops, generate(n dec, ops)))
+` "Generate all len <= `n` repeated selections from `op-fns`"
+generate(n, op-fns): n zero? then([[]], cross(cons, op-fns, generate(n dec, op-fns)))
 
 ` "Search button-press space for all possible results"
-search(ops): {
+search(op-fns): {
 
   recur(visited, [n : rest]): (n ∈ visited) then(
     go(visited, rest),
-    go(visited set.add(n), (ops map(run1(n)) filter(< 10000) filter(∉ visited)) ++ rest)
+    go(visited set.add(n), (op-fns map(@ n) filter(< 10000) filter(∉ visited)) ++ rest)
   )
 
   go(visited, pending): pending nil? then(visited, recur(visited, pending))
 
 }.(go(∅, [0]))
 
-load(input): read-op-inventory(input first)
+load(input): read-op-inventory(input first) map(to-function)
 
 part-1(input): load(input) generate(3) map(run) set.of set.to-list sum
 
