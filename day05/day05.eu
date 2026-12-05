@@ -1,49 +1,34 @@
-{ doc: "Advent of Code 2026, day 05: Rhythmic Factory.
+"Advent of Code 2026, day 05: Rhythmic Factory.
 
 Part 1: Generate combinations of button presses len < 3, run them and sum
 Part 2: Search space of viable combination presses
-
 "
-  import: ["parse=../lib/parse.eu"]
-}
 
-` "Read all ops ase.g. [:enter, 3], [:*, 9], [:subst, 0, 2], [:oct]..."
+` "Read all ops as e.g. [:enter, 3], [:*, 9], [:subst, 0, 2], [:oct]..."
 read-op-inventory(text): {
-  arith-ops: str.matches-with("\[([*/]?)(\d+)\]") ; map(tail ; bimap(when(="", ->"enter") ; sym, num))
-  subst-ops: str.matches-with("\[(\d+)->(\d+)\]") ; map(tail ; map(num) ; cons(:'->'))
+  to-sym(op): cond[op = "" => :enter,
+                   op = "/" => :div,
+                   op = "*" => :mul]
+  arith-ops: str.matches-with("\[([*/]?)(\d+)\]") ; map(tail ; bimap(to-sym, num))
+  subst-ops: str.matches-with("\[(\d+)->(\d+)\]") ; map(tail ; map(num) ; cons(:subst))
   word-ops: str.matches-with("\[(oct|bksp)\]") ; map(tail ; map(sym))
 }.([arith-ops, subst-ops, word-ops] mapcat(@ text))
 
-compute: {
-
-  # yikes, missing logarithm!
-  log10(n): range(0, n str.of str.len)
-
-  # only works for rdx = 10, till we fix missing log builtin
-  digits(rdx, n): { digit(i): ((n % rdx ^ (i + 1)) - (n % rdx ^ i)) / (rdx ^ i) }.(n log10 map(digit) reverse)
-
-  combine(rdx, ds): ds foldl(* rdx +, 0)
-
-  enter(i, n): n * 10 + i
-
+ops: {
+  enter(n, a): n * 10 + a
+  div(n, a): n / a
+  mul(n, a): n * a
   bksp(n): n / 10
-
-  # workaround till we fix missing log builtin
-  oct(n): n parse.to-radix(8) parse.radix(10)
-
-  subst(a, b, n): n digits(10) map(when(=a, ->b)) combine(10)
-
-  run1(n, [f, a, b]): cond[f = :enter => n enter(a),
-                           f = :'/' => n / a,
-                           f = :'*' => n * a,
-                           f = :bksp => n bksp,
-                           f = :oct => n oct,
-                           f = :'->' => n subst(a, b)]
-
-  run(ops): ops foldl(run1, 0)
-
+  oct(n): (n < 8) then(n, oct(n / 8) * 10 + n % 8)
+  subst(n, a, b): if(
+    n < 10,
+    n when(= a, ->b),
+    10 * subst(n / 10, a, b) + ((n % 10) when(=a, ->b)))
 }
 
+run1(n, [f : args]): apply(ops lookup(f), n ‖ args)
+
+run(ops): ops foldl(run1, 0)
 
 ` "Generate all len <= `n` repeated selections from `ops`"
 generate(n, ops): n zero? then([[]], cross(cons, ops, generate(n dec, ops)))
@@ -53,7 +38,7 @@ search(ops): {
 
   recur(visited, [n : rest]): (n ∈ visited) then(
     go(visited, rest),
-    go(visited set.add(n), (ops map(compute.run1(n)) filter(< 10000) filter(∉ visited)) ++ rest)
+    go(visited set.add(n), (ops map(run1(n)) filter(< 10000) filter(∉ visited)) ++ rest)
   )
 
   go(visited, pending): pending nil? then(visited, recur(visited, pending))
@@ -62,7 +47,7 @@ search(ops): {
 
 load(input): read-op-inventory(input first)
 
-part-1(input): load(input) generate(3) map(compute.run) set.of set.to-list sum
+part-1(input): load(input) generate(3) map(run) set.of set.to-list sum
 
 part-2(input): load(input) search set.to-list sum
 
