@@ -1,0 +1,87 @@
+{ doc: "Advent of Code 2026, day 05: Rhythmic Factory.
+
+Part 1: Generate combinations of button presses len < 3, run them and sum
+Part 2: Search space of viable combination presses
+
+"
+  import: ["parse=../lib/parse.eu"]
+}
+
+` "Read all ops ase.g. [:enter, 3], [:*, 9], [:subst, 0, 2], [:oct]..."
+read-op-inventory(text): {
+  arith-ops: str.matches-with("\[([*/]?)(\d+)\]") ; map(tail ; bimap(when(="", ->"enter") ; sym, num))
+  subst-ops: str.matches-with("\[(\d+)->(\d+)\]") ; map(tail ; map(num) ; cons(:'->'))
+  word-ops: str.matches-with("\[(oct|bksp)\]") ; map(tail ; map(sym))
+}.([arith-ops, subst-ops, word-ops] mapcat(@ text))
+
+compute: {
+
+  # yikes, missing logarithm!
+  log10(n): range(0, n str.of str.len)
+
+  # only works for rdx = 10, till we fix missing log builtin
+  digits(rdx, n): { digit(i): ((n % rdx ^ (i + 1)) - (n % rdx ^ i)) / (rdx ^ i) }.(n log10 map(digit) reverse)
+
+  combine(rdx, ds): ds foldl(* rdx +, 0)
+
+  enter(i, n): n * 10 + i
+
+  bksp(n): n / 10
+
+  # workaround till we fix missing log builtin
+  oct(n): n parse.to-radix(8) parse.radix(10)
+
+  subst(n, a, b): n digits(10) map(when(=a, ->b)) combine(10)
+
+  run1(n, op): {
+    f: op first
+    args: op tail
+  }.(cond[
+    f = :enter => n enter(↑args),
+    f = :'/' => (n / ↑args),
+    f = :'*' => (n * ↑args),
+    f = :bksp => (n bksp),
+    f = :oct => (n oct),
+    f = :'->' => (apply(subst, n ‖ args))
+  ])
+
+  run(ops): ops foldl(run1, 0)
+
+}
+
+
+` "Generate all len <= `n` repeated selections from `ops`"
+generate(n, ops): n zero? then([[]], cross(cons, ops, generate(n dec, ops)))
+
+search(ops): {
+  go(n, visited-set, pending-set): {
+    new-set: ops map(compute.run1(n)) filter(≠ n) filter(< 10000) filter(∉ visited-set) set.of
+    new-pending-set: pending-set set.union(new-set)
+    new-visited-set: visited-set set.add(n)
+    done: new-pending-set set.empty?
+    next: new-pending-set set.to-list head
+  }.(done then(new-visited-set, go(next, new-visited-set, new-pending-set set.remove(next))))
+}.(go(0, ∅, ∅))
+
+load(input): read-op-inventory(input first)
+
+part-1(input): load(input) generate(3) map(compute.run) set.of set.to-list sum
+
+part-2(input): load(input) search set.to-list sum
+
+` { target: :test-example import: "example=example.txt" }
+test-example: {
+
+  checks: [
+    example part-1 //= 4268,
+    example part-2 //= 35332647,
+  ]
+
+  RESULT: checks all-true?
+}
+
+` { target: :part-1 import: "input=input.txt" }
+answer-1: input part-1
+
+` { target: :part-2 import: "input=input.txt" }
+answer-2: input part-2
