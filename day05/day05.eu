@@ -31,7 +31,7 @@ to-function[f, a, b]: ops[a, b] lookup(f)
 run(op-fns): op-fns foldl(_1(_0), 0)
 
 ` "Generate all len <= `n` repeated selections from `op-fns`"
-generate(n, op-fns): n zero? then([[]], cross(cons, op-fns, generate(n dec, op-fns)))
+generate(n, op-fns): n zero? then([[]], cross(cons, op-fns, generate(n - 1, op-fns)))
 
 ` "Search button-press space for all possible results"
 search(op-fns): {
