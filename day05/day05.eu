@@ -48,15 +48,17 @@ compute: {
 ` "Generate all len <= `n` repeated selections from `ops`"
 generate(n, ops): n zero? then([[]], cross(cons, ops, generate(n dec, ops)))
 
+` "Search button-press space for all possible results"
 search(ops): {
-  go(n, visited, pending): {
-    new-set: ops map(compute.run1(n)) filter(≠ n) filter(< 10000) filter(∉ visited) set.of
-    new-pending: pending set.union(new-set)
-    new-visited: visited set.add(n)
-    done: new-pending set.empty?
-    next: new-pending set.to-list head
-  }.(done then(new-visited, go(next, new-visited, new-pending set.remove(next))))
-}.(go(0, ∅, ∅))
+
+  recur(visited, [n : rest]): (n ∈ visited) then(
+    go(visited, rest),
+    go(visited set.add(n), (ops map(compute.run1(n)) filter(< 10000) filter(∉ visited)) ++ rest)
+  )
+
+  go(visited, pending): pending nil? then(visited, recur(visited, pending))
+
+}.(go(∅, [0]))
 
 load(input): read-op-inventory(input first)
 
