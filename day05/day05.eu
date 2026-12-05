@@ -31,19 +31,14 @@ compute: {
   # workaround till we fix missing log builtin
   oct(n): n parse.to-radix(8) parse.radix(10)
 
-  subst(n, a, b): n digits(10) map(when(=a, ->b)) combine(10)
+  subst(a, b, n): n digits(10) map(when(=a, ->b)) combine(10)
 
-  run1(n, op): {
-    f: op first
-    args: op tail
-  }.(cond[
-    f = :enter => n enter(↑args),
-    f = :'/' => (n / ↑args),
-    f = :'*' => (n * ↑args),
-    f = :bksp => (n bksp),
-    f = :oct => (n oct),
-    f = :'->' => (apply(subst, n ‖ args))
-  ])
+  run1(n, [f, a, b]): cond[f = :enter => n enter(a),
+                           f = :'/' => n / a,
+                           f = :'*' => n * a,
+                           f = :bksp => n bksp,
+                           f = :oct => n oct,
+                           f = :'->' => n subst(a, b)]
 
   run(ops): ops foldl(run1, 0)
 
@@ -54,13 +49,13 @@ compute: {
 generate(n, ops): n zero? then([[]], cross(cons, ops, generate(n dec, ops)))
 
 search(ops): {
-  go(n, visited-set, pending-set): {
-    new-set: ops map(compute.run1(n)) filter(≠ n) filter(< 10000) filter(∉ visited-set) set.of
-    new-pending-set: pending-set set.union(new-set)
-    new-visited-set: visited-set set.add(n)
-    done: new-pending-set set.empty?
-    next: new-pending-set set.to-list head
-  }.(done then(new-visited-set, go(next, new-visited-set, new-pending-set set.remove(next))))
+  go(n, visited, pending): {
+    new-set: ops map(compute.run1(n)) filter(≠ n) filter(< 10000) filter(∉ visited) set.of
+    new-pending: pending set.union(new-set)
+    new-visited: visited set.add(n)
+    done: new-pending set.empty?
+    next: new-pending set.to-list head
+  }.(done then(new-visited, go(next, new-visited, new-pending set.remove(next))))
 }.(go(0, ∅, ∅))
 
 load(input): read-op-inventory(input first)
