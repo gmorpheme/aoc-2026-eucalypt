@@ -22,13 +22,13 @@ ops[a, b]: {
   oct(n): (n < 8) then(n, oct(n / 8) * 10 + n % 8)
   subst(n): if(
     n < 10,
-    n when(= a, ->b),
+    n when(=a, ->b),
     10 * subst(n / 10) + ((n % 10) when(=a, ->b)))
 }
 
 to-function[f, a, b]: ops[a, b] lookup(f)
 
-run(op-fns): op-fns foldl(flip(@), 0)
+run(op-fns): op-fns foldl(_1(_0), 0)
 
 ` "Generate all len <= `n` repeated selections from `op-fns`"
 generate(n, op-fns): n zero? then([[]], cross(cons, op-fns, generate(n dec, op-fns)))
